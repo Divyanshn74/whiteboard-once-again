@@ -1,0 +1,26 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: visual-whiteboard
+  data:
+    mongodb:
+      # Default to a local MongoDB instance. Override with MONGO_URI env var
+      # for production / cloud-hosted MongoDB (e.g. MongoDB Atlas).
+      uri: ${MONGO_URI:mongodb://localhost:27017/whiteboard}
+      auto-index-creation: true
+
+# ---- JWT Configuration ----
+app:
+  jwt:
+    # Secret key used to sign JWT tokens. MUST be overridden in production
+    # via the JWT_SECRET env var. It must be at least 256 bits (32+ chars).
+    secret: ${JWT_SECRET:Y2hhbmdlLW1lLXNlY3JldC1rZXktZm9yLXdoaXRlYm9hcmQtYXBwLXNwcmludC0xLXNlY3VyZS1rZXktMTIzNDU2Nzg5MA==}
+    # Token validity in milliseconds (default: 24 hours)
+    expiration-ms: 86400000
+
+logging:
+  level:
+    com.whiteboard: INFO
+    org.springframework.data.mongodb: INFO
