@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global base styles */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/*
+ * Fabric.js renders its own controls / corner handles. Give the canvas
+ * container a subtle inner border so the drawing surface is clearly framed.
+ */
+.canvas-container {
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
