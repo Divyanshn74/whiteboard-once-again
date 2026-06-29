@@ -49,6 +49,11 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
+                        // WebSocket upgrade endpoint (Sprint 3). The actual JWT
+                        // check happens in JwtHandshakeInterceptor + the SockJS
+                        // HTTP transport requests; permitAll here lets the
+                        // handshake reach those interceptors.
+                        .requestMatchers("/ws/**").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())

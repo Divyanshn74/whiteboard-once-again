@@ -24,6 +24,10 @@ export default function Dashboard() {
   const [creating, setCreating] = useState(false)
   const [createError, setCreateError] = useState('')
 
+  // Join-by-id form state (Sprint 3 — collaboration / concurrency test).
+  const [joinId, setJoinId] = useState('')
+  const [joinError, setJoinError] = useState('')
+
   const loadBoards = async () => {
     setLoading(true)
     setError('')
@@ -83,6 +87,32 @@ export default function Dashboard() {
     }
   }
 
+  // Join a board by id (Sprint 3 — lets a second user collaborate on the same
+  // board for the concurrency test). The backend now allows any authenticated
+  // user to open a board by id.
+  const handleJoin = async (e) => {
+    e.preventDefault()
+    const id = joinId.trim()
+    if (!id) {
+      setJoinError('Paste a board id to join.')
+      return
+    }
+    setJoinError('')
+    try {
+      // Verify the board exists & is accessible, then navigate.
+      await boardApi.get(id)
+      navigate(`/board/${id}`)
+    } catch (err) {
+      setJoinError(
+        err.response?.data?.message ||
+          err.response?.data?.error ||
+          (err.response?.status === 404
+            ? 'Board not found.'
+            : 'Failed to join board.')
+      )
+    }
+  }
+
   const formatDate = (iso) => {
     if (!iso) return '—'
     try {
@@ -134,6 +164,39 @@ export default function Dashboard() {
           {createError && (
             <p className="mt-2 text-xs text-red-600">{createError}</p>
           )}
+
+          {/* Join a board by id — Sprint 3 collaboration entry point. */}
+          <div className="mt-4 border-t border-slate-100 pt-4">
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Join a board (collaborate)
+            </h3>
+            <form onSubmit={handleJoin} className="flex flex-col gap-3 sm:flex-row">
+              <input
+                type="text"
+                value={joinId}
+                onChange={(e) => {
+                  setJoinId(e.target.value)
+                  setJoinError('')
+                }}
+                placeholder="Paste a board id to join a live session…"
+                className="flex-1 rounded-md border border-slate-300 px-3 py-2 font-mono text-xs shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
+              />
+              <button
+                type="submit"
+                className="rounded-md border border-brand-200 bg-brand-50 px-5 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-100 focus:outline-none focus:ring-2 focus:ring-brand-200"
+              >
+                Join
+              </button>
+            </form>
+            {joinError && (
+              <p className="mt-2 text-xs text-red-600">{joinError}</p>
+            )}
+            <p className="mt-1.5 text-[11px] text-slate-400">
+              Tip: the board owner can copy a board id from the editor's
+              top-right menu and share it with a teammate to draw together in
+              real time.
+            </p>
+          </div>
         </section>
 
         {/* Boards list */}

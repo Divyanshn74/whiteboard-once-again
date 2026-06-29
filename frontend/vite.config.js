@@ -7,12 +7,20 @@ export default defineConfig({
   server: {
     port: 5173,
     open: true,
-    // Proxy API calls to the Spring Boot backend during development so the
-    // browser can call relative paths (e.g. /api/auth/login) without CORS.
+    // Proxy API + WebSocket calls to the Spring Boot backend during
+    // development so the browser can use relative paths (e.g. /api/auth/login
+    // and the /ws STOMP endpoint) without CORS issues.
     proxy: {
       '/api': {
         target: 'http://localhost:8080',
         changeOrigin: true,
+      },
+      // Spring Boot SockJS endpoint — proxy both the HTTP handshake paths
+      // (/ws/info, /ws/{server}/{session}/websocket) and upgrade traffic.
+      '/ws': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+        ws: true,
       },
     },
   },

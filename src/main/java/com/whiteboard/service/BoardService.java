@@ -45,11 +45,16 @@ public class BoardService {
     }
 
     /**
-     * Fetch a single board by id. Restricted to the owner.
+     * Fetch a single board by id.
+     *
+     * <p>Sprint 3 opens boards up for live collaboration: a board can now be
+     * read by any authenticated user (so two distinct users can open the same
+     * board id and draw together). Write access (update / delete) remains
+     * owner-restricted. The frontend obtains the board id to share from the
+     * owner and any collaborator pastes it into their dashboard.</p>
      */
     public BoardResponse getBoard(String id) {
         Board board = findBoardOrThrow(id);
-        assertOwner(board);
         return toResponse(board);
     }
 

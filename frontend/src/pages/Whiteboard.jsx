@@ -6,10 +6,15 @@ import WhiteboardComponent from '../components/WhiteboardComponent'
 
 /**
  * Whiteboard page — fetches a single board by route param id and renders the
- * editor (WhiteboardComponent) inside a full-height layout.
+ * Sprint 3 editor (floating toolbar + real-time canvas) inside a full-height
+ * layout.
  *
- * Loading / not-found / error states are handled before mounting the editor
- * so the fabric.Canvas always has a valid `board` prop.
+ * Loading / not-found / error states are handled before mounting the editor so
+ * the Fabric canvas always has a valid `board` prop.
+ *
+ * A compact top bar shows the board title + the board id (so the owner can
+ * copy it and share it with a collaborator for the concurrency test). It is
+ * kept thin so it doesn't compete with the floating left toolbar.
  */
 export default function Whiteboard() {
   const { id } = useParams()
@@ -18,6 +23,7 @@ export default function Whiteboard() {
   const [board, setBoard] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -47,21 +53,43 @@ export default function Whiteboard() {
     }
   }, [id])
 
+  const copyBoardId = async () => {
+    if (!board) return
+    try {
+      await navigator.clipboard.writeText(board.id)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      // clipboard may be blocked; ignore silently
+    }
+  }
+
   return (
     <div className="flex h-screen flex-col bg-slate-50">
       <Navbar onBack={() => navigate('/dashboard')} />
 
-      {/* Board title bar */}
-      <div className="border-b border-slate-200 bg-white px-4 py-2">
+      {/* Slim board title bar with a copyable board id for collaboration. */}
+      <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-4 py-2">
         {board ? (
-          <div className="flex items-center gap-2">
+          <>
             <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
               Board
             </span>
             <h1 className="truncate text-base font-semibold text-slate-800">
               {board.title}
             </h1>
-          </div>
+            <button
+              type="button"
+              onClick={copyBoardId}
+              title="Copy board id to share for live collaboration"
+              className="ml-1 flex items-center gap-1 rounded-md border border-slate-200 px-2 py-0.5 font-mono text-[11px] text-slate-500 transition hover:border-brand-300 hover:text-brand-700"
+            >
+              {board.id.slice(0, 8)}…
+              <span className="font-sans">
+                {copied ? 'Copied!' : 'Copy id'}
+              </span>
+            </button>
+          </>
         ) : (
           <div className="h-5 w-48 animate-pulse rounded bg-slate-200" />
         )}
