@@ -10,9 +10,28 @@ spring:
       # for production / cloud-hosted MongoDB (e.g. MongoDB Atlas).
       uri: mongodb+srv://f2l_db_user:f2lpass%402025@cluster0.s3kyo2g.mongodb.net/whiteboard?appName=Cluster0
       auto-index-creation: true
+    redis:
+      # Redis for WebSocket Pub/Sub fan-out. Override with REDIS_URL /
+      # REDIS_HOST / REDIS_PORT for production. A missing Redis server is
+      # tolerated gracefully by the PubSub bridge so the app still boots.
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      url: ${REDIS_URL:}
 
-# ---- JWT Configuration ----
+# ---- WebSocket / STOMP Configuration (Sprint 3) ----
 app:
+  websocket:
+    # The STOMP endpoint a browser connects to with SockJS / native WebSocket.
+    endpoint: /ws
+    # Prefixes for destinations the broker routes to clients (subscriptions).
+    # Clients subscribe to /topic/board/{boardId} to receive live updates.
+    topic-prefix: /topic
+    # Prefix for application destinations handled by @MessageMapping methods.
+    app-prefix: /app
+  pubsub:
+    # Redis channel name used to fan-out board updates across server instances.
+    channel: whiteboard:board:events
   jwt:
     # Secret key used to sign JWT tokens. MUST be overridden in production
     # via the JWT_SECRET env var. It must be at least 256 bits (32+ chars).
@@ -24,3 +43,5 @@ logging:
   level:
     com.whiteboard: INFO
     org.springframework.data.mongodb: INFO
+    org.springframework.web.socket: INFO
+    org.springframework.messaging: INFO

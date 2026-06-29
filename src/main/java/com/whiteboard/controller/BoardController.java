@@ -49,6 +49,9 @@ public class BoardController {
 
     /**
      * Retrieve a single board by id.
+     *
+     * <p>Sprint 3 — any authenticated user may open a board (collaboration).
+     * The owner-restriction now only applies to update / delete.</p>
      */
     @GetMapping("/{id}")
     public ResponseEntity<BoardResponse> getBoard(@PathVariable String id) {
