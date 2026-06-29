@@ -14,10 +14,10 @@ spring:
       # Redis for WebSocket Pub/Sub fan-out. Override with REDIS_URL /
       # REDIS_HOST / REDIS_PORT for production. A missing Redis server is
       # tolerated gracefully by the PubSub bridge so the app still boots.
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD:}
-      url: ${REDIS_URL:}
+      url: ${REDIS_URL:redis://default:F8ApfHL417g8bNjGgcJm9t711uxB6omv@impassioned-abuzz-honeysuckle-97386.db.redis.io:18571}
+      # host: ${REDIS_HOST:localhost}
+      # port: ${REDIS_PORT:6379}
+      # password: ${REDIS_PASSWORD:}
 
 # ---- WebSocket / STOMP Configuration (Sprint 3) ----
 app:

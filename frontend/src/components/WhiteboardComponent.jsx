@@ -56,6 +56,7 @@ const DEFAULT_SETTINGS = {
 
 export default function WhiteboardComponent({ board }) {
   const canvasEl = useRef(null)
+  const workspaceRef = useRef(null)
   const canvasRef = useRef(null)
   const historyRef = useRef(createCanvasHistory())
   const wsRef = useRef(null)
@@ -132,19 +133,35 @@ export default function WhiteboardComponent({ board }) {
       pushHistoryDebounced()
     })
 
-    // Responsive sizing.
+    // Size from the available workspace, not the canvas' inline wrapper. The
+    // latter starts at the HTML canvas default (300x150), which made the
+    // drawing surface appear tiny on first render.
     const resize = () => {
-      const parent = canvasEl.current.parentElement
-      const width = parent ? parent.clientWidth : 800
-      const height = parent ? parent.clientHeight : 600
+      const workspace = workspaceRef.current
+      const width = Math.max((workspace?.clientWidth || 1000) - 32, 1000)
+      const height = Math.max((workspace?.clientHeight || 700) - 32, 700)
       canvas.setDimensions({ width, height })
       canvas.renderAll()
     }
     resize()
     window.addEventListener('resize', resize)
 
+    // Zoom the Fabric viewport around the pointer and consume the wheel event
+    // so Ctrl/Cmd + wheel does not zoom the browser window while drawing.
+    const onMouseWheel = (opt) => {
+      const event = opt.e
+      let zoom = canvas.getZoom()
+      zoom *= Math.pow(0.999, event.deltaY)
+      zoom = Math.min(4, Math.max(0.25, zoom))
+      canvas.zoomToPoint(new fabric.Point(event.offsetX, event.offsetY), zoom)
+      event.preventDefault()
+      event.stopPropagation()
+    }
+    canvas.on('mouse:wheel', onMouseWheel)
+
     return () => {
       window.removeEventListener('resize', resize)
+      canvas.off('mouse:wheel', onMouseWheel)
       if (wsRef.current) {
         wsRef.current.disconnect()
         wsRef.current = null
@@ -708,7 +725,7 @@ export default function WhiteboardComponent({ board }) {
       />
 
       {/* Canvas surface */}
-      <div className="absolute inset-0 overflow-auto">
+      <div ref={workspaceRef} className="absolute inset-0 overflow-auto overscroll-contain">
         <div className="mx-auto mt-4 inline-block rounded-xl bg-white shadow-lg ring-1 ring-black/5">
           <canvas ref={canvasEl} />
         </div>
